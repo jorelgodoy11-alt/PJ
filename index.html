@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma PJ</title>
+
+<script>
+if(localStorage.getItem("login") !== "true"){
+    window.location.href = "login.html";
+}
+</script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#111;
+}
+
+/* HEADER */
+header{
+    background:#111;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 20px;
+}
+
+.logo{
+    font-size:20px;
+    font-weight:bold;
+}
+
+nav{
+    display:flex;
+    gap:20px;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.menu-toggle{
+    display:none;
+    font-size:25px;
+    cursor:pointer;
+}
+
+/* BANNER */
+.banner{
+    height:300px;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('imagenes/banner.jpeg') no-repeat center/cover;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+}
+
+/* SECCIONES */
+.seccion{
+    display:none;
+}
+
+.activa{
+    display:block;
+}
+
+/* GALERÍA */
+.galeria{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    margin:20px;
+}
+
+figure img{
+    width:200px;
+}
+
+/* TABLAS */
+.tabla-scroll{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse: collapse;
+    background:white;
+}
+
+th, td{
+    border:1px solid #333;
+    padding:5px;
+    text-align:center;
+}
+
+/* COLORES */
+.aprobado{background:#4caf50;color:white;}
+.reprobado{background:#f44336;color:white;}
+.presente{background:#4caf50;color:white;}
+.falta{background:#f44336;color:white;}
+
+.container{
+    background:white;
+    padding:20px;
+    min-width:1000px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    nav{
+        position:absolute;
+        top:60px;
+        right:0;
+        background:#111;
+        flex-direction:column;
+        width:200px;
+        display:none;
+        padding:10px;
+    }
+
+    nav.active{
+        display:flex;
+    }
+
+    .menu-toggle{
+        display:block;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Patrulla Juvenil</div>
+
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+    <nav id="menu">
+        <a onclick="mostrar('inicio')">Inicio</a>
+        <a onclick="mostrar('asistencia')">Asistencia</a>
+        <a onclick="mostrar('evaluacion')">Evaluaciones</a>
+    </nav>
+
+    <button onclick="logout()">Salir</button>
+</header>
+
+<section class="banner">
+    Plataforma PJ
+</section>
+
+<!-- INICIO -->
+<div id="inicio" class="seccion activa">
+<div class="galeria">
+<figure onclick="mostrar('evaluacion')">
+<img src="imagenes/evaluacion.jpeg">
+</figure>
+
+<figure onclick="mostrar('asistencia')">
+<img src="imagenes/logo.jpeg">
+</figure>
+</div>
+</div>
+
+<!-- ASISTENCIA -->
+<div id="asistencia" class="seccion">
+<div class="tabla-scroll">
+<div class="container">
+
+<h2 style="text-align:center;">PATRULLA JUVENIL A.C.</h2>
+<h3 style="text-align:center;">LISTA DE ASISTENCIA</h3>
+
+<br>
+
+<table id="tablaAsistencia">
+<thead>
+<tr>
+<th>No.</th>
+<th>Matrícula</th>
+<th>Nombre</th>
+<th>1</th><th>2</th><th>3</th><th>4</th>
+<th>5</th><th>6</th><th>7</th><th>8</th>
+</tr>
+</thead>
+
+<tbody id="cuerpoAsistencia"></tbody>
+</table>
+
+</div>
+</div>
+</div>
+
+<!-- EVALUACIÓN -->
+<div id="evaluacion" class="seccion">
+<h2 style="color:white;">Evaluaciones</h2>
+<p style="color:white;">Media: <span id="media">0</span></p>
+
+<div class="tabla-scroll">
+<table id="tablaEval">
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Contestaciones</th>
+<th>Orden Cerrado</th>
+<th>Defensa</th>
+<th>Gimnasia</th>
+<th>Equipamiento</th>
+<th>Acondicionamiento</th>
+<th>Teoría</th>
+<th>Liderazgo</th>
+<th>Asistencia</th>
+<th>Disciplina</th>
+<th>Compañerismo</th>
+<th>Total</th>
+</tr>
+</thead>
+
+<tbody id="cuerpoEval"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+// MENÚ
+function toggleMenu(){
+    document.getElementById("menu").classList.toggle("active");
+}
+
+function mostrar(id){
+    document.querySelectorAll(".seccion").forEach(s=>s.classList.remove("activa"));
+    document.getElementById(id).classList.add("activa");
+}
+
+function logout(){
+    localStorage.removeItem("login");
+    window.location.href = "login.html";
+}
+
+// ================== ASISTENCIA ==================
+for(let i=1;i<=20;i++){
+    let fila = document.createElement("tr");
+
+    fila.innerHTML = `
+    <td>${i}</td>
+    <td contenteditable></td>
+    <td contenteditable></td>
+    ${crearCeldas()}
+    `;
+
+    document.getElementById("cuerpoAsistencia").appendChild(fila);
+}
+
+function crearCeldas(){
+    let c="";
+    for(let i=0;i<8;i++){
+        c+=`<td onclick="toggleAsistencia(this)"></td>`;
+    }
+    return c;
+}
+
+function toggleAsistencia(td){
+    if(td.classList.contains("presente")){
+        td.classList.remove("presente");
+        td.classList.add("falta");
+        td.innerText="F";
+    }else if(td.classList.contains("falta")){
+        td.classList.remove("falta");
+        td.innerText="";
+    }else{
+        td.classList.add("presente");
+        td.innerText="✔";
+    }
+}
+
+// ================== EVALUACIÓN ==================
+for(let i=0;i<8;i++){
+    let fila=document.createElement("tr");
+
+    for(let j=0;j<13;j++){
+        let td=document.createElement("td");
+
+        if(j===12){
+            td.classList.add("total");
+        }else{
+            td.contentEditable=true;
+        }
+
+        fila.appendChild(td);
+    }
+
+    document.getElementById("cuerpoEval").appendChild(fila);
+}
+
+document.getElementById("tablaEval").addEventListener("input",function(){
+    let filas=document.querySelectorAll("#tablaEval tbody tr");
+    let suma=0,contador=0;
+
+    filas.forEach(f=>{
+        let c=f.querySelectorAll("td");
+        let total=0;
+
+        for(let i=1;i<=11;i++){
+            total+=parseFloat(c[i].innerText)||0;
+        }
+
+        c[12].innerText=total;
+
+        if(total>0){suma+=total;contador++;}
+    });
+
+    let media=contador? suma/contador:0;
+    document.getElementById("media").innerText=media.toFixed(2);
+
+    filas.forEach(f=>{
+        let t=parseFloat(f.querySelector(".total").innerText)||0;
+        f.querySelector(".total").className="total "+(t>=media?"aprobado":"reprobado");
+    });
+});
+</script>
+
+</body>
+</html>
